@@ -15,11 +15,10 @@
 
      $cash = Liquidation::getTotalAmountCash($booking_id);
 
-     $bdd = new PDO('mysql:host=localhost;dbname=dbwedding', 'root', '');
-    $sql = "SELECT id, title, location, start, end, color FROM events WHERE booking_id = {$_GET['booking_id']}";
-    $req = $bdd->prepare($sql);
-    $req->execute();
-
+    require_once __DIR__ . '/include/pdo.php';
+    $bdd = app_pdo();
+    $req = $bdd->prepare("SELECT id, title, location, start, end, color FROM events WHERE booking_id = :bid");
+    $req->execute([':bid' => (int)$_GET['booking_id']]);
     $events = $req->fetchAll();
 ?>
 <?php $users_profile = Users::find_by_id($_SESSION['id']); ?>

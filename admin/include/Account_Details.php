@@ -36,11 +36,7 @@ class Account_Details extends DB_Object
 
 
     public static function count_user() {
-        global $db;
-        $sql = "SELECT count(id) FROM tblaccounts_detail";
-        $result_count = $db->query($sql);
-        $row = mysqli_fetch_array($result_count);
-        return array_shift($row);
+        return (int) self::_scalar("SELECT COUNT(id) FROM tblaccounts_detail");
     }
 
 }

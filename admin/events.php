@@ -2,9 +2,10 @@
 
 <?php
      if (!isset($_SESSION['id'])) { redirect_to("../");}
+     if (empty($_GET['booking_id']) || empty($_GET['user_id'])) { redirect_to("client.php"); }
 
-    $booking_id = $_GET['booking_id'];
-    $user_id = $_GET['user_id'];
+    $booking_id = (int)$_GET['booking_id'];
+    $user_id = (int)$_GET['user_id'];
     $links='booking_id='.$booking_id.'&user_id='.$user_id;
     
     $events =  Events::find_by_event_all($booking_id);

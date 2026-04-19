@@ -1,104 +1,107 @@
+<?php
+// Determine current page for active highlighting
+$__self = basename($_SERVER['PHP_SELF']);
+function nav_active($pages) {
+    global $__self;
+    $pages = is_array($pages) ? $pages : [$pages];
+    return in_array($__self, $pages) ? 'active' : '';
+}
+?>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="css/modern.css" rel="stylesheet">
 
-
-<nav class="navbar sticky-top p-0" style="width: 16.7%;background-color: #f44336;">
-    <a class="navbar-brand col-sm-3 col-md-2 mr-0" style="color:white;" href="dashboard.php">
-        <!-- <img src="images/admin.png" alt="" style="width: 200px;"> -->
-        WPMS Admin Panel
-    </a>
-</nav>
-
-<div class="container-fluid">
-    <div class="row">
-        <nav class="col-md-2 d-none d-md-block bg-light sidebar">
-            <div class="sidebar-sticky">
-                <ul class="nav flex-column">
-                    <li class="nav-item mt-3">
-                        <div class="text-center">
-                            <a href="users_profile.php" class="user-button">
-                                <img src="<?= $users_profile->profile_picture_picture(); ?>" class="img-fluid rounded-circle" width="52" height="52" alt="">
-                                <div class="user-profile"><?= $users_profile->firstname . ' ' . $users_profile->lastname; ?></div>
-                            </a>
-                                <div class="text-center mt-0" style="font-size: 11px;color:#72777a;">
-                                    <?= ($users_profile->designation == 0) ? 'Administrator' : 'Moderator'; ?>
-                                </div>
-                        </div>
-                    </li>
-                    <li class="nav-item"><div class="dropdown-divider"></div></li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="dashboard.php">
-                            <i class="mdi mdi-home mr-3" style="color:#242424;"></i>
-                            Dashboard <span class="sr-only">(current)</span>
-                        </a>
-                    </li>
-                    <li class="nav-item"><div class="dropdown-divider"></div></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="blog_events.php">
-                            <i class="mdi mdi-comment-text mr-3" style="color:#795548;"></i>
-                            Blogs &amp; Events
-                        </a>
-                    </li>
-                    <li class="nav-item"><div class="dropdown-divider"></div></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="client.php" >
-                            <i class="mdi mdi-account-multiple mr-3" style="color: #2196f3"></i>
-                            Clients
-                        </a>
-                    </li>
-                    <li class="nav-item"><div class="dropdown-divider"></div></li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="service_list.php">
-                            <i class="mdi mdi-verified mr-3" style="color: #4caf50;"></i>
-                            Services
-                        </a>
-                    </li>
-                    <li class="nav-item"><div class="dropdown-divider"></div></li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="photos_view.php">
-                            <i class="mdi mdi-image-multiple mr-3" style="color:#673ab7!important"></i>
-                            Gallery
-                        </a>
-                    </li>
-
-                    <li class="nav-item"><div class="dropdown-divider"></div></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="photos_add.php">
-                            <i class="mdi mdi-upload-multiple mr-3" style="color: #e91e63!important"></i>
-                            Upload Photos
-                        </a>
-                    </li>
-                    <li class="nav-item"><div class="dropdown-divider"></div></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="users.php">
-                            <i class="mdi mdi-account-card-details mr-3" style=" color: #03a9f4!important;"></i>
-                            User Management
-                        </a>
-                    </li>
-                    <li class="nav-item"><div class="dropdown-divider"></div></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="task_all_calendar.php">
-                            <i class="mdi mdi-calendar-text mr-3" style="color: #f44336!important;"></i>
-                            Task Calendar
-                        </a>
-                    </li>
-                </ul>
+<div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar">
+        <div class="sidebar-user" style="padding-top:28px;">
+            <img src="<?= $users_profile->profile_picture_picture(); ?>" alt="">
+            <div>
+                <div class="u-name"><?= htmlspecialchars($users_profile->firstname . ' ' . $users_profile->lastname); ?></div>
+                <div class="u-role"><?= ($users_profile->designation == 0) ? 'Administrator' : 'Moderator'; ?></div>
             </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="section-label">Main</div>
+            <a class="nav-link-m <?= nav_active('dashboard.php'); ?>" href="dashboard.php">
+                <i class="mdi mdi-view-dashboard"></i><span>Dashboard</span>
+            </a>
+            <a class="nav-link-m <?= nav_active('booking_requests.php'); ?>" href="booking_requests.php">
+                <i class="mdi mdi-bell-ring"></i><span>Booking Requests</span>
+            </a>
+            <a class="nav-link-m <?= nav_active(['task_all_calendar.php','task_calendar.php','task_calendar_view.php']); ?>" href="task_all_calendar.php">
+                <i class="mdi mdi-calendar-text"></i><span>Task Calendar</span>
+            </a>
+
+            <div class="section-label">Manage</div>
+            <a class="nav-link-m <?= nav_active(['client.php','client_add.php','client_edit.php']); ?>" href="client.php">
+                <i class="mdi mdi-account-multiple"></i><span>Clients</span>
+            </a>
+            <a class="nav-link-m <?= nav_active(['service_list.php','services_add.php','package_add.php','package_edit.php']); ?>" href="service_list.php">
+                <i class="mdi mdi-verified"></i><span>Services</span>
+            </a>
+            <a class="nav-link-m <?= nav_active(['blog_events.php','blog_events_add.php','blog_events_edit.php']); ?>" href="blog_events.php">
+                <i class="mdi mdi-comment-text"></i><span>Blogs &amp; Events</span>
+            </a>
+
+            <div class="section-label">Media</div>
+            <a class="nav-link-m <?= nav_active(['photos_view.php','gallery.php']); ?>" href="photos_view.php">
+                <i class="mdi mdi-image-multiple"></i><span>Gallery</span>
+            </a>
+            <a class="nav-link-m <?= nav_active('photos_add.php'); ?>" href="photos_add.php">
+                <i class="mdi mdi-upload-multiple"></i><span>Upload Photos</span>
+            </a>
+
+            <div class="section-label">System</div>
+            <a class="nav-link-m <?= nav_active(['users.php','users_add.php','users_edit.php','users_profile.php']); ?>" href="users.php">
+                <i class="mdi mdi-account-card-details"></i><span>User Management</span>
+            </a>
+            <a class="nav-link-m" href="logout.php">
+                <i class="mdi mdi-logout"></i><span>Logout</span>
+            </a>
         </nav>
-        <main role="main" class="col-md-9 ml-sm-auto col-lg-10" style="margin-top: -40px;z-index: 999">
-            <nav class="navbar navbar-expand-lg navbar-light bg-light" style="margin-left:-15px;margin-right: -15px;">
-                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+    </aside>
+
+    <div class="app-main">
+        <header class="app-topbar">
+            <div style="display:flex;align-items:center;gap:14px;">
+                <button class="icon-btn d-md-none" id="sidebarToggle" aria-label="Toggle menu">
+                    <i class="mdi mdi-menu"></i>
                 </button>
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav">
-
-                    </ul>
+                <div class="topbar-title">
+                    <?php
+                    $titles = [
+                        'dashboard.php' => 'Dashboard',
+                        'booking_requests.php' => 'Booking Requests',
+                        'client.php' => 'Clients',
+                        'client_add.php' => 'Add Client',
+                        'client_edit.php' => 'Edit Client',
+                        'service_list.php' => 'Services',
+                        'blog_events.php' => 'Blogs & Events',
+                        'photos_view.php' => 'Gallery',
+                        'photos_add.php' => 'Upload Photos',
+                        'users.php' => 'User Management',
+                        'users_profile.php' => 'My Profile',
+                        'task_all_calendar.php' => 'Task Calendar',
+                    ];
+                    echo htmlspecialchars($titles[$__self] ?? ucwords(str_replace(['_', '.php'], [' ', ''], $__self)));
+                    ?>
                 </div>
+            </div>
+            <div class="topbar-actions">
+                <a class="icon-btn" href="../" target="_blank" title="View site">
+                    <i class="mdi mdi-web"></i>
+                </a>
+                <a class="icon-btn" href="#" title="Notifications">
+                    <i class="mdi mdi-bell-outline"></i>
+                </a>
+                <a class="topbar-profile" href="users_profile.php">
+                    <img src="<?= $users_profile->profile_picture_picture(); ?>" alt="">
+                    <span class="tp-name"><?= htmlspecialchars(ucfirst($users_profile->firstname)); ?></span>
+                    <i class="mdi mdi-chevron-down" style="color:var(--text-muted);"></i>
+                </a>
+            </div>
+        </header>
 
-                <div class="form-inline my-2 my-lg-0">
-                    <a class="nav-link" href="users_profile.php"><b><?= ucfirst($users_profile->firstname) . ' ' . ucfirst($users_profile->lastname); ?></b></a>
-                    <a class="nav-link" href="logout.php"><b><i class="mdi mdi-logout" style="color: #f44336!important;"></i> Logout</b></a>
-                </div>
-            </nav>
+        <main class="app-content">

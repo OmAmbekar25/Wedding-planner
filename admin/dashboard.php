@@ -1,213 +1,168 @@
 <?php include 'include/init.php'; ?>
 <?php
-     if (!isset($_SESSION['id'])) {
-         redirect_to("../");
-     }
+    if (!isset($_SESSION['id'])) {
+        redirect_to("../");
+    }
 
-    $user_count =  Account_Details::count_user();
-    $booking_count =  Booking::count_booking();
-    $gallery_count =  Gallery::count_all();
-    $event_post =  EventWedding::count_all();
+    $user_count    = Account_Details::count_user();
+    $booking_count = Booking::count_booking();
+    $gallery_count = Gallery::count_all();
+    $event_post    = EventWedding::count_all();
+
+    $users_profile = Users::find_by_id($_SESSION['id']);
+
+    // Latest bookings for activity panel — direct query to avoid base-class order-by 'id'
+    $recent_bookings = [];
+    try {
+        global $db;
+        $rs = $db->query("SELECT b.*, a.firstname, a.lastname FROM tblweddingbook b
+                          LEFT JOIN tblaccounts a ON a.user_id = b.user_id
+                          ORDER BY b.booking_id DESC LIMIT 5");
+        if ($rs) {
+            while ($row = mysqli_fetch_object($rs)) { $recent_bookings[] = $row; }
+        }
+    } catch (Throwable $e) { /* table may differ; leave empty */ }
 ?>
-<?php $users_profile = Users::find_by_id($_SESSION['id']); ?>
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Dashboard - Administrator</title>
+    <title>Dashboard — WPMS Admin</title>
 
-    <!-- Bootstrap core CSS -->
     <link href="css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Custom styles for this template -->
     <link href="css/dashboard.css" rel="stylesheet">
     <link href="css/dataTables.bootstrap4.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/font-awesome.min.css">
-<!--    <link href="css/bootstrap.css" rel="stylesheet">-->
-    <link rel="stylesheet" type="text/css"
-          href="https://cdn.materialdesignicons.com/2.1.19/css/materialdesignicons.min.css">
-    <link href="https://fonts.googleapis.com/css?family=Roboto:400,500,700" rel="stylesheet">
-    <style>
-        table.table.table-striped.table-bordered.table-sm {
-            font-size:12px;
-        }
-        .tooltip {
-            font-size: 12px;
-        }
-
-        td.special {
-            padding: 0;
-            padding-top: 8px;
-            padding-left:6px;
-            padding-bottom:6px;
-            margin-top:5px;
-            text-transform: capitalize;
-        }
-        .datepicker {
-            font-size: 12px;
-        }
-        .alert-success {
-            color: #fff;
-            background-color: #49C8AE;
-            border-color: none;
-        }
-        div.dataTables_wrapper div.dataTables_paginate {
-            font-size: 11px;
-        }
-
-        .card-counter{
-    box-shadow: 2px 2px 10px #DADADA;
-    margin: 5px;
-    padding: 0px 9px;
-    background-color: #fff;
-    height: 100px;
-    border-radius: 5px;
-    transition: .3s linear all;
-  }
-
-  .card-counter:hover{
-    box-shadow: 4px 4px 20px #DADADA;
-    transition: .3s linear all;
-  }
-
-  .card-counter.primary{
-    background-color: #007bff;
-    color: #FFF;
-  }
-
-  .card-counter.danger{
-    background-color: #ef5350;
-    color: #FFF;
-  }  
-
-  .card-counter.success{
-    background-color: #66bb6a;
-    color: #FFF;
-  }  
-
-  .card-counter.info{
-    background-color: #26c6da;
-    color: #FFF;
-  }  
-
-  .card-counter i{
-    font-size: 5em;
-    opacity: 0.9;
-  }
-
-  .card-counter .count-numbers{
-    position: absolute;
-    right: 35px;
-    top: 20px;
-    font-size: 32px;
-    display: block;
-  }
-
-  .card-counter .count-name{
-    position: absolute;
-    right: 35px;
-    top: 65px;
-    text-transform: capitalize;
-    opacity: 0.8;
-    display: block;
-    font-size: 16px;
-  }
-
-    </style>
+    <link rel="stylesheet" type="text/css" href="https://cdn.materialdesignicons.com/2.1.19/css/materialdesignicons.min.css">
 </head>
-
 <body>
 
 <?php include_once 'include/sidebar.php'; ?>
 
-
-<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
-    <h4 class="h4 mt-4">WELCOME, <?= ucfirst($users_profile->firstname) . ' ' . ucfirst($users_profile->lastname); ?></h4>
-</div>
-<!-- <div class="row">
-    <div class="col-lg-3">
-        <div class="card bg-light mb-3" style="max-width: 18rem;">
-            <div class="card-header">TOTAL CUSTOMERS</div>
-            
-                <div class="card-body">
-                <h5 class="card-title"><?=  $user_count; ?></h5>
-                    <p class="card-text"></p>
-               </div>
+    <!-- Page header -->
+    <div class="page-header fade-up">
+        <div>
+            <h1>
+                Welcome back, <?= htmlspecialchars(ucfirst($users_profile->firstname)); ?>
+                <span class="wave">👋</span>
+            </h1>
+            <div class="muted">Here's what's happening with your wedding business today.</div>
+        </div>
+        <div>
+            <a href="client_add.php" class="btn btn-primary">
+                <i class="mdi mdi-plus"></i> New Client
+            </a>
         </div>
     </div>
 
-    <div class="col-lg-3">
-        <div class="card bg-light mb-3" style="max-width: 18rem;">
-            <div class="card-header">TOTAL BOOKING</div>
-                <div class="card-body">
-                <h5 class="card-title"><?=  $booking_count; ?></h5>
-                    <p class="card-text"></p>
-               </div>
+    <!-- Stat cards -->
+    <div class="stat-grid">
+        <div class="stat-card c-indigo fade-up fade-up-1">
+            <div class="stat-icon"><i class="mdi mdi-account-multiple"></i></div>
+            <div class="stat-label">Total Customers</div>
+            <div class="stat-value" data-count="<?= (int)$user_count; ?>">0</div>
+            <div class="stat-delta"><span class="up">● Active</span> registered clients</div>
+        </div>
+        <div class="stat-card c-pink fade-up fade-up-2">
+            <div class="stat-icon"><i class="mdi mdi-book-open-page-variant"></i></div>
+            <div class="stat-label">Total Bookings</div>
+            <div class="stat-value" data-count="<?= (int)$booking_count; ?>">0</div>
+            <div class="stat-delta"><span class="up">▲</span> Weddings scheduled</div>
+        </div>
+        <div class="stat-card c-emerald fade-up fade-up-3">
+            <div class="stat-icon"><i class="mdi mdi-image-multiple"></i></div>
+            <div class="stat-label">Gallery Photos</div>
+            <div class="stat-value" data-count="<?= (int)$gallery_count; ?>">0</div>
+            <div class="stat-delta">Moments captured</div>
+        </div>
+        <div class="stat-card c-amber fade-up fade-up-4">
+            <div class="stat-icon"><i class="mdi mdi-comment-text"></i></div>
+            <div class="stat-label">Blog Posts</div>
+            <div class="stat-value" data-count="<?= (int)$event_post; ?>">0</div>
+            <div class="stat-delta">Published stories</div>
         </div>
     </div>
-       
 
-    <div class="col-lg-3">
-        <div class="card bg-light mb-3" style="max-width: 18rem;">
-            <div class="card-header">TOTAL PHOTOS</div>
-                <div class="card-body">
-                <h5 class="card-title"><?=  $gallery_count; ?></h5>
-                    <p class="card-text"></p>
+    <!-- Content grid -->
+    <div class="grid-2">
+        <!-- Left: Quick actions + overview -->
+        <div class="panel fade-up">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Quick Actions</h2>
+                    <div class="panel-sub">Jump to common tasks</div>
                 </div>
+            </div>
+            <div class="row" style="margin:0 -8px;">
+                <?php
+                $actions = [
+                    ['href' => 'client_add.php',    'icon' => 'mdi-account-plus',      'label' => 'Add Client',       'color' => '#6366f1', 'bg' => '#eef2ff'],
+                    ['href' => 'photos_add.php',    'icon' => 'mdi-upload',            'label' => 'Upload Photos',    'color' => '#ec4899', 'bg' => '#fce7f3'],
+                    ['href' => 'blog_events_add.php','icon' => 'mdi-notebook-plus',    'label' => 'New Blog Post',    'color' => '#10b981', 'bg' => '#d1fae5'],
+                    ['href' => 'services_add.php',  'icon' => 'mdi-star-plus',         'label' => 'Add Service',      'color' => '#f59e0b', 'bg' => '#fef3c7'],
+                    ['href' => 'package_add.php',   'icon' => 'mdi-package-variant',   'label' => 'New Package',      'color' => '#0ea5e9', 'bg' => '#e0f2fe'],
+                    ['href' => 'task_all_calendar.php', 'icon' => 'mdi-calendar-plus', 'label' => 'Schedule Task',    'color' => '#8b5cf6', 'bg' => '#ede9fe'],
+                ];
+                foreach ($actions as $a): ?>
+                    <div class="col-6 col-md-4" style="padding:8px;">
+                        <a href="<?= $a['href']; ?>" style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);transition:all 240ms var(--ease);text-decoration:none;background:var(--surface);"
+                           onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='var(--shadow-sm)';this.style.borderColor='transparent';"
+                           onmouseout="this.style.transform='';this.style.boxShadow='';this.style.borderColor='var(--border)';">
+                            <span style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:<?= $a['bg']; ?>;color:<?= $a['color']; ?>;font-size:20px;">
+                                <i class="mdi <?= $a['icon']; ?>"></i>
+                            </span>
+                            <span style="font-size:13.5px;font-weight:500;"><?= $a['label']; ?></span>
+                        </a>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <div style="margin-top:22px;padding:20px;border-radius:var(--radius);background:var(--brand-grad);color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;box-shadow:var(--shadow);">
+                <div>
+                    <div style="font-size:12px;opacity:0.85;text-transform:uppercase;letter-spacing:1.2px;font-weight:600;">Pro Tip</div>
+                    <div style="font-size:15px;font-weight:600;margin-top:4px;">Keep your gallery fresh — clients browse before booking.</div>
+                </div>
+                <a href="photos_add.php" class="btn" style="background:#fff;color:var(--brand-1);font-weight:600;">
+                    Upload now →
+                </a>
+            </div>
+        </div>
+
+        <!-- Right: Recent activity -->
+        <div class="panel fade-up fade-up-2">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Recent Bookings</h2>
+                    <div class="panel-sub">Latest 5 entries</div>
+                </div>
+                <a href="client.php" style="font-size:12px;font-weight:600;color:var(--brand-1);">View all →</a>
+            </div>
+            <div>
+                <?php if (empty($recent_bookings)): ?>
+                    <div style="text-align:center;padding:30px 10px;color:var(--text-soft);">
+                        <i class="mdi mdi-inbox-outline" style="font-size:40px;opacity:0.4;"></i>
+                        <div style="font-size:13px;margin-top:8px;">No bookings yet</div>
+                    </div>
+                <?php else: foreach ($recent_bookings as $b): ?>
+                    <div class="activity-item">
+                        <div class="activity-dot"><i class="mdi mdi-ring"></i></div>
+                        <div style="flex:1;">
+                            <div class="activity-text">
+                                <strong><?= htmlspecialchars($b->firstname ?? 'Client') . ' ' . htmlspecialchars($b->lastname ?? ''); ?></strong>
+                                <?php if (!empty($b->wedding_date)): ?>
+                                    — Wedding on <?= htmlspecialchars($b->wedding_date); ?>
+                                <?php endif; ?>
+                            </div>
+                            <div class="activity-time">
+                                <?= htmlspecialchars($b->date_created ?? ''); ?>
+                            </div>
+                        </div>
+                        <span class="badge-modern s-info">Booked</span>
+                    </div>
+                <?php endforeach; endif; ?>
+            </div>
         </div>
     </div>
-       
 
-    <div class="col-lg-3">
-        <div class="card bg-light mb-3" style="max-width: 18rem;">
-            <div class="card-header">TOTAL BLOGS</div>
-                <div class="card-body">
-                <h5 class="card-title"><?=  $event_post; ?></h5>
-                    <p class="card-text"></p>
-               </div>
-        </div>
-    </div>
-       
-       
-    
-</div> -->
-
-    <div class="row">
-    <div class="col-lg-3">
-      <div class="card-counter primary">
-        <i class="mdi mdi-account-multiple"></i>
-        <span class="count-numbers"><?=  $user_count; ?></span>
-        <span class="count-name">Total Customers</span>
-      </div>
-    </div>
-
-    <div class="col-lg-3">
-      <div class="card-counter success">
-        <i class="mdi mdi-book-open-page-variant"></i>
-        <span class="count-numbers"><?=  $booking_count; ?></span>
-        <span class="count-name">Total Bookings</span>
-      </div>
-    </div>
-
-    <div class="col-lg-3">
-      <div class="card-counter danger">
-        <i class="mdi mdi-image-multiple"></i>
-        <span class="count-numbers"><?=  $gallery_count; ?></span>
-        <span class="count-name">Photos</span>
-      </div>
-    </div>
-
-    <div class="col-lg-3">
-      <div class="card-counter info">
-        <i class="mdi mdi-comment-text"></i>
-        <span class="count-numbers"><?=  $event_post; ?></span>
-        <span class="count-name">Blogs</span>
-      </div>
-    </div>
-  </div>
-
-
-
-
-<?php include_once 'include/footer.php';?>
+<?php include_once 'include/footer.php'; ?>

@@ -27,28 +27,28 @@ class Liquidation extends DB_Object
     public $title;
 
     public static function find_by_liquadate_all($id) {
-        return static::find_by_query("SELECT * FROM " . static::$db_table . " WHERE booking_id = $id ORDER BY booking_id DESC");
+        return self::_query(
+            "SELECT * FROM " . static::$db_table . " WHERE booking_id = :id ORDER BY booking_id DESC",
+            [':id' => (int)$id]
+        );
     }
     public static function getTotalAmount($id) {
-        global $db;
-        $sql = "SELECT SUM(payment) FROM " .static::$db_table." WHERE booking_id = $id";
-        $result_count = $db->query($sql);
-        $row = mysqli_fetch_array($result_count);
-        return array_shift($row);
+        return self::_scalar(
+            "SELECT SUM(payment) FROM " . static::$db_table . " WHERE booking_id = :id",
+            [':id' => (int)$id]
+        );
     }
     public static function getTotalAmountCash($id) {
-        global $db;
-        $sql = "SELECT SUM(cash) FROM " .static::$db_table." WHERE booking_id = $id";
-        $result_count = $db->query($sql);
-        $row = mysqli_fetch_array($result_count);
-        return array_shift($row);
+        return self::_scalar(
+            "SELECT SUM(cash) FROM " . static::$db_table . " WHERE booking_id = :id",
+            [':id' => (int)$id]
+        );
     }
     public static function getTotalAmountCredit($id) {
-        global $db;
-        $sql = "SELECT SUM(credit) FROM " .static::$db_table." WHERE booking_id = $id";
-        $result_count = $db->query($sql);
-        $row = mysqli_fetch_array($result_count);
-        return array_shift($row);
+        return self::_scalar(
+            "SELECT SUM(credit) FROM " . static::$db_table . " WHERE booking_id = :id",
+            [':id' => (int)$id]
+        );
     }
 }
 

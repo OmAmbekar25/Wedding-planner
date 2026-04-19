@@ -108,16 +108,10 @@ class EventWedding extends DB_Object
     }
 
     public static function getEventBlogs() {
-        global $db;
-        $sql = "SELECT * FROM tblpostwedding WHERE status = '1' ORDER BY id DESC";
-        $result_set = $db->query($sql);
-
-        $the_object_array = array();
-
-        while($row = mysqli_fetch_array($result_set)) {
-            $the_object_array[] = static::instantiation($row);
-        }
-        return $the_object_array;
+        return self::_query(
+            "SELECT * FROM tblpostwedding WHERE status = :s ORDER BY id DESC",
+            [':s' => '1']
+        );
     }
 
 }

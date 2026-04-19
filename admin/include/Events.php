@@ -28,24 +28,26 @@ class Events extends DB_Object
     public $credit;
 
     public static function find_by_event_all_budget($id) {
-        return static::find_by_query("SELECT * FROM " . static::$db_table . " WHERE booking_id = $id ORDER BY booking_id DESC");
+        return self::_query(
+            "SELECT * FROM " . static::$db_table . " WHERE booking_id = :id ORDER BY booking_id DESC",
+            [':id' => (int)$id]
+        );
     }
 
     public static function getLiquidation_by_id($id) {
-        global $db;
-        $sql = "SELECT * FROM tbl_liquidation INNER JOIN events ON events.id = tbl_liquidation.event_id WHERE tbl_liquidation.booking_id = $id";
-        $result_set = $db->query($sql);
-
-        $the_object_array = array();
-
-        while($row = mysqli_fetch_array($result_set)) {
-            $the_object_array[] = static::instantiation($row);
-        }
-        return $the_object_array;
+        return self::_query(
+            "SELECT * FROM tbl_liquidation
+             INNER JOIN events ON events.id = tbl_liquidation.event_id
+             WHERE tbl_liquidation.booking_id = :id",
+            [':id' => (int)$id]
+        );
     }
 
     public static function find_by_event_by_all($id) {
-        return static::find_by_query("SELECT * FROM " . static::$db_table . " WHERE id = $id ORDER BY id DESC");
+        return self::_query(
+            "SELECT * FROM " . static::$db_table . " WHERE id = :id ORDER BY id DESC",
+            [':id' => (int)$id]
+        );
     }
 
 

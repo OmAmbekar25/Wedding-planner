@@ -7,6 +7,7 @@
  */
 function redirect_to($location) {
     header("Location: {$location}");
+    exit;
 }
 
 function clean($string) {

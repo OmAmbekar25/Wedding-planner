@@ -26,51 +26,36 @@ class Booking extends DB_Object
     public $phone;
     public $organizer_id;
 
-     public function check_wedding_date($date) {
-        global $db;
-        
-        $sql = "SELECT * FROM " . self::$db_table . " WHERE wedding_date = '{$date}'";
-        $result = $db->query($sql);
-
-        if(mysqli_num_rows($result) == 1) {
-            return true;
-        } else {
-            return false;
-        }
+    public function check_wedding_date($date) {
+        $c = (int) self::_scalar(
+            "SELECT COUNT(*) FROM " . self::$db_table . " WHERE wedding_date = :d",
+            [':d' => $date]
+        );
+        return $c === 1;
     }
-
 
     public static function getBooking() {
-        global $db;
-        $sql = "SELECT * FROM tblaccounts_detail INNER JOIN tblweddingbook ON tblweddingbook.user_id = tblaccounts_detail.user_id WHERE tblaccounts_detail.status = 'pending' ORDER BY booking_id ASC";
-        $result_set = $db->query($sql);
-
-        $the_object_array = array();
-
-        while($row = mysqli_fetch_array($result_set)) {
-            $the_object_array[] = static::instantiation($row);
-        }
-        return $the_object_array;
+        return self::_query(
+            "SELECT * FROM tblaccounts_detail
+             INNER JOIN tblweddingbook ON tblweddingbook.user_id = tblaccounts_detail.user_id
+             WHERE tblaccounts_detail.status = :s
+             ORDER BY booking_id ASC",
+            [':s' => 'pending']
+        );
     }
-     public static function ConfirmedBooking() {
-        global $db;
-        $sql = "SELECT * FROM tblaccounts_detail INNER JOIN tblweddingbook ON tblweddingbook.user_id = tblaccounts_detail.user_id WHERE tblaccounts_detail.status = 'confirm' ORDER BY booking_id ASC";
-        $result_set = $db->query($sql);
 
-        $the_object_array = array();
-
-        while($row = mysqli_fetch_array($result_set)) {
-            $the_object_array[] = static::instantiation($row);
-        }
-
-        return $the_object_array;
+    public static function ConfirmedBooking() {
+        return self::_query(
+            "SELECT * FROM tblaccounts_detail
+             INNER JOIN tblweddingbook ON tblweddingbook.user_id = tblaccounts_detail.user_id
+             WHERE tblaccounts_detail.status = :s
+             ORDER BY booking_id ASC",
+            [':s' => 'confirm']
+        );
     }
+
     public static function count_booking() {
-        global $db;
-        $sql = "SELECT count(booking_id) FROM ". self::$db_table;
-        $result_count = $db->query($sql);
-        $row = mysqli_fetch_array($result_count);
-        return array_shift($row);
+        return (int) self::_scalar("SELECT COUNT(booking_id) FROM " . self::$db_table);
     }
 
 }

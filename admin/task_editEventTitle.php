@@ -1,47 +1,25 @@
 <?php
+require_once __DIR__ . '/include/config.php';
+require_once __DIR__ . '/include/pdo.php';
+session_start();
+if (!isset($_SESSION['id'])) { header('Location: ../'); exit; }
 
-$bdd = new PDO('mysql:host=localhost;dbname=dbwedding', 'root', '');
-if (isset($_POST['delete']) && isset($_POST['id'])){
-	
-	
-	$id = $_POST['id'];
-	
-	$sql = "DELETE FROM events WHERE id = $id";
-	$query = $bdd->prepare( $sql );
-	if ($query == false) {
-	 print_r($bdd->errorInfo());
-	 die ('Erreur prepare');
-	}
-	$res = $query->execute();
-	if ($res == false) {
-	 print_r($query->errorInfo());
-	 die ('Erreur execute');
-	}
-	
-} elseif (isset($_POST['title']) && isset($_POST['color']) && isset($_POST['id'])) {
-	
-	$id = $_POST['id'];
-	$title = $_POST['title'];
-	$color = $_POST['color'];
-	$location = $_POST['location'];
-	
-	$sql = "UPDATE events SET  title = '$title', location = '$location', color = '$color' WHERE id = $id ";
+$bdd = app_pdo();
+$id  = (int)($_POST['id'] ?? 0);
 
-	
-	$query = $bdd->prepare( $sql );
-	if ($query == false) {
-	 print_r($bdd->errorInfo());
-	 die ('Erreur prepare');
-	}
-
-	$sth = $query->execute();
-	if ($sth == false) {
-	 print_r($query->errorInfo());
-	 die ('Erreur execute');
-	}
-
+if ($id > 0) {
+    if (isset($_POST['delete'])) {
+        $bdd->prepare("DELETE FROM events WHERE id = :id")->execute([':id' => $id]);
+    } elseif (isset($_POST['title'], $_POST['color'])) {
+        $bdd->prepare(
+            "UPDATE events SET title = :title, location = :location, color = :color WHERE id = :id"
+        )->execute([
+            ':title'    => $_POST['title'],
+            ':location' => $_POST['location'] ?? '',
+            ':color'    => $_POST['color'],
+            ':id'       => $id,
+        ]);
+    }
 }
-header('Location: '.$_SERVER['HTTP_REFERER']);	
-
-	
-?>
+header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? 'task_all_calendar.php'));
+exit;

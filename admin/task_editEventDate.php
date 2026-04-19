@@ -1,28 +1,18 @@
 <?php
+require_once __DIR__ . '/include/config.php';
+require_once __DIR__ . '/include/pdo.php';
+session_start();
+if (!isset($_SESSION['id'])) { http_response_code(403); echo 'FORBIDDEN'; exit; }
 
-$bdd = new PDO('mysql:host=localhost;dbname=dbwedding', 'root', '');
-
-if (isset($_POST['Event'][0]) && isset($_POST['Event'][1]) && isset($_POST['Event'][2])){
-	
-	$id = $_POST['Event'][0];
-	$start = $_POST['Event'][1];
-	$end = $_POST['Event'][2];
-
-	$sql = "UPDATE events SET  start = '$start', end = '$end' WHERE id = $id ";
-	$query = $bdd->prepare( $sql );
-	
-	if ($query == false) {
-	 print_r($bdd->errorInfo());
-	 die ('error prepare');
-	}
-	$sth = $query->execute();
-	if ($sth == false) {
-	 print_r($query->errorInfo());
-	 die ('error execute');
-	}else{
-		die ('OK');
-	}
+$bdd = app_pdo();
+if (isset($_POST['Event'][0], $_POST['Event'][1], $_POST['Event'][2])) {
+    $ok = $bdd->prepare("UPDATE events SET start = :start, end = :end WHERE id = :id")
+        ->execute([
+            ':id'    => (int)$_POST['Event'][0],
+            ':start' => $_POST['Event'][1],
+            ':end'   => $_POST['Event'][2],
+        ]);
+    echo $ok ? 'OK' : 'ERR';
+    exit;
 }
-header('Location: '.$_SERVER['HTTP_REFERER']);
-	
-?>
+header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? 'task_all_calendar.php'));

@@ -1,0 +1,30 @@
+# -- Secrets / local config --
+admin/include/config.php
+.env
+.env.local
+*.env
+
+# -- PHP runtime / server logs --
+php-server.log
+php-server.err.log
+*.log
+
+# -- User-uploaded content: seed assets already tracked from the initial commit
+#    are left alone. Add specific uploaded filenames here if you want to
+#    exclude them in future commits.
+
+# -- Editor / OS junk --
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# -- Dependencies --
+vendor/
+node_modules/
+
+# -- Build artifacts --
+*.cache

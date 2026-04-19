@@ -1,10 +1,7 @@
-<?php 
-    // require 'bdd.php';
-    $bdd = new PDO('mysql:host=localhost;dbname=dbwedding', 'root', '');
-    $sql = "SELECT id, title, location, start, end, color FROM events ";
-    $req = $bdd->prepare($sql);
-    $req->execute();
-    $events = $req->fetchAll();
+<?php
+    require_once __DIR__ . '/include/pdo.php';
+    $bdd = app_pdo();
+    $events = $bdd->query("SELECT id, title, location, start, end, color FROM events")->fetchAll();
 ?>
 <!DOCTYPE html>
 <html>

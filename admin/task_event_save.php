@@ -1,34 +1,23 @@
-<?php 
-	$bdd = new PDO('mysql:host=localhost;dbname=dbwedding', 'root', '');
-	if (isset($_POST['title']) && isset($_POST['start']) && isset($_POST['end']) && isset($_POST['color'])){
+<?php
+require_once __DIR__ . '/include/config.php';
+require_once __DIR__ . '/include/pdo.php';
+session_start();
+if (!isset($_SESSION['id'])) { header('Location: ../'); exit; }
 
-		$title = $_POST['title'];
-		$location = $_POST['location'];
-		$start = $_POST['start'];
-		$end = $_POST['end'];
-		$color = $_POST['color'];
-		$booking_id = $_POST['booking_id'];
-
-		$sql = "INSERT INTO events(title, start, location, end, color, booking_id) values ('$title', '$start','$location', '$end', '$color', '$booking_id')";
-
-		$query = $bdd->prepare( $sql );
-
-		if ($query == false) {
-
-		 print_r($bdd->errorInfo());
-		 die ('error prepare');
-
-		}
-
-		$sth = $query->execute();
-
-		if ($sth == false) {
-
-		 print_r($query->errorInfo());
-		 die ('error execute');
-
-		}
-	}
-	header('Location: '.$_SERVER['HTTP_REFERER']);
-	exit;
-?>
+$bdd = app_pdo();
+if (isset($_POST['title'], $_POST['start'], $_POST['end'], $_POST['color'])) {
+    $stmt = $bdd->prepare(
+        "INSERT INTO events (title, start, location, end, color, booking_id)
+         VALUES (:title, :start, :location, :end, :color, :booking_id)"
+    );
+    $stmt->execute([
+        ':title'      => $_POST['title'],
+        ':start'      => $_POST['start'],
+        ':location'   => $_POST['location'] ?? '',
+        ':end'        => $_POST['end'],
+        ':color'      => $_POST['color'],
+        ':booking_id' => (int)($_POST['booking_id'] ?? 0),
+    ]);
+}
+header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? 'task_all_calendar.php'));
+exit;
