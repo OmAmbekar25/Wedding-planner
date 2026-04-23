@@ -1,7 +1,7 @@
 
 <nav class="navbar navbar-expand-lg navbar-light fixed-top bg-light">
     <div class="container-fluid">
-        <a class="navbar-brand" href="index.php"><img src="images/logo/WPMSlogo.png" alt=""></a>
+        <a class="navbar-brand" href="index.php"><img src="images/logo/WMPSlogo.png" alt=""></a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown"
                 aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -28,13 +28,13 @@
                 </li>
             </ul>
             <div class="form-inline mr-2">
-                <!-- <a class="mr-2" href="submit">
-                    <i class="mdi mdi-star-outline" id="review" aria-hidden="true"></i> Write a review</a> -->
-<!--                <a class="btn btn-sm my-2 my-sm-0" href="login.php" data-toggle="modal" data-target="#loginModal">-->
-                <a class="btn btn-sm my-2 my-sm-0" href="admin/login.php"><i class="mdi mdi-star-outline" id="review" aria-hidden="true"></i>
-                    Admin Login
+                <a class="btn btn-sm my-2 my-sm-0 mr-2" href="portal/login.php">
+                    <i class="mdi mdi-account-circle"></i> Sign In
                 </a>
-                <a class="btn btn-sm my-2 my-sm-0 mr-2 loginbtn" href="sign_up.php">Join Now</a>
+                <a class="btn btn-sm my-2 my-sm-0 mr-2 loginbtn" href="portal/signup.php">Join Now</a>
+                <a class="btn btn-sm my-2 my-sm-0 mr-2" href="admin/login.php" style="opacity:0.7;font-size:12px;">
+                    <i class="mdi mdi-shield-account"></i> Admin
+                </a>
             </div>
         </div>
     </div>

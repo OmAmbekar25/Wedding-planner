@@ -1,365 +1,278 @@
 <?php include 'admin/include/init.php'; ?>
 <?php
-    $count = 0;
-    $error = '';
-    $user_firstname = $user_lastname = $user_password = $user_email = $wedding_date = '';
+    $category   = Category::find_all();
+    $blogEvent  = EventWedding::getEventBlogs();
 
-    $account_details = new Account_Details();
-    $accounts = new Accounts();
-    $booking = new Booking();
-    $category = Category::find_all();
-    $blogEvent = EventWedding::getEventBlogs();
-
-    if (isset($_POST['register'])) {
-
-        $user_firstname = clean($_POST['user_firstname']);
-        $user_lastname = clean($_POST['user_lastname']);
-        $user_email = clean($_POST['user_email']);
-        $user_phone = clean($_POST['user_phone']);
-        $wedding_date = clean($_POST['wedding_date']);
-
-        $checkdate = $booking->check_wedding_date($wedding_date);
-
-        if ($checkdate) {
-            redirect_to("index.php");
-            $session->message("
-            <div class=\"alert alert-warning alert-dismissible fade show\" role=\"alert\">
-              <strong><i class='mdi mdi-alert'></i></strong>  The wedding you enter is already booked. Please Try another set of date!
-              <button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-label=\"Close\">
-                <span aria-hidden=\"true\">&times;</span>
-              </button>
-            </div>");
-            die();
-        }
-
-        if (empty($user_firstname) ||
-            empty($user_phone) ||
-            empty($user_email) ||
-            empty($user_lastname) ||
-            empty($wedding_date)) {
-            redirect_to("index.php");
-            $session->message("
-            <div class=\"alert alert-warning alert-dismissible fade show\" role=\"alert\">
-              <strong><i class='mdi mdi-alert'></i></strong>  Please Fill up all the fields.
-              <button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-label=\"Close\">
-                <span aria-hidden=\"true\">&times;</span>
-              </button>
-            </div>");
-            die();
-        }
-
-        if (!filter_var($user_email, FILTER_VALIDATE_EMAIL)){
-            redirect_to("index.php");
-            $session->message("
-            <div class=\"alert alert-warning alert-dismissible fade show\" role=\"alert\">
-              <strong><i class='mdi mdi-alert'></i></strong>  Incorrect email format.
-              <button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-label=\"Close\">
-                <span aria-hidden=\"true\">&times;</span>
-              </button>
-            </div>");
-            die();
-
-        }
-
-        $check_email = $accounts->email_exists($user_email);
-
-        if ($check_email) {
-            redirect_to("index.php");
-            $session->message("
-            <div class=\"alert alert-warning alert-dismissible fade show\" role=\"alert\">
-              <strong><i class='mdi mdi-alert'></i></strong>  Email is already Exists.
-              <button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-label=\"Close\">
-                <span aria-hidden=\"true\">&times;</span>
-              </button>
-            </div>");
-            die();
-        } else {
-            if ($error == '') {
-                $count = $count + 1;
-                $account_details->firstname = $user_firstname;
-                $account_details->lastname = $user_lastname;
-                $account_details->status = 'pending';
-                $account_details->datetime_created  = date("y-m-d h:m:i");
-                $account_details->phone= $user_phone;
-                if ($account_details->save()) {
-                    $account_details->user_id = mysqli_insert_id($db->connection);
-
-                    if($account_details->update()) {
-                        $accounts->user_id = $account_details->user_id;
-                        $accounts->user_email= $user_email;
-
-
-                         if($accounts->save()) {
-                             $booking->user_id = $accounts->user_id;
-                             $booking->user_email = $user_email;
-                             $booking->wedding_date =  $wedding_date;
-                             $booking->save();
-                             redirect_to("thank_you.php");
-                         }
-                    }
-                }
-            }
-        }
-    }
+    try {
+        $venues = app_pdo()->query(
+            "SELECT id, name, tagline, image, capacity, price_per_day
+             FROM tblvenues WHERE status = 'active' ORDER BY id ASC LIMIT 3"
+        )->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) { $venues = []; }
 ?>
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Wedding Planner</title>
-    <link href="https://fonts.googleapis.com/css?family=Open+Sans|Roboto" rel="stylesheet">
-    <link rel="stylesheet" type="text/css"
-          href="https://cdn.materialdesignicons.com/2.1.19/css/materialdesignicons.min.css">
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/bootstrap-datepicker.css">
-    <link rel="stylesheet" href="css/style.css">
-    <style>
-        .alert {
-            font-size: 12px;
-        }
-        .error {
-            background-color: #F2DEDE;
-        }
-        .alert.alert-danger.text-center {
-            font-size: 16px;
-        }
-        .mdi.mdi-alert-circle.mr-3 {
-            font-size: 16px;
-        }
+<?php $page_title = 'WMPS — Wedding Management and Planning System'; $active = 'home'; include 'include/marketing_head.php'; ?>
+<style>
+    .hero-marketing {
+        position:relative; padding:120px 20px 100px; text-align:center; overflow:hidden;
+        background: linear-gradient(135deg, #faf8ff 0%, #fef5f8 100%);
+    }
+    .hero-marketing::before {
+        content:''; position:absolute; top:-120px; right:-120px; width:400px; height:400px;
+        border-radius:50%; background:radial-gradient(circle, rgba(236,72,153,0.18), transparent 70%);
+    }
+    .hero-marketing::after {
+        content:''; position:absolute; bottom:-100px; left:-100px; width:360px; height:360px;
+        border-radius:50%; background:radial-gradient(circle, rgba(99,102,241,0.16), transparent 70%);
+    }
+    .hero-marketing .container { position:relative; z-index:1; }
+    .hero-marketing .eyebrow {
+        display:inline-block; padding:6px 14px; border-radius:999px;
+        background:rgba(99,102,241,0.1); color:var(--brand-1);
+        font-size:12px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase;
+        margin-bottom:18px;
+    }
+    .hero-marketing h1 {
+        font-family:'Playfair Display', serif; font-size:64px; line-height:1.1;
+        margin:0 0 22px; color:var(--text);
+    }
+    .hero-marketing h1 .grad {
+        background:linear-gradient(135deg,#6366f1,#ec4899); -webkit-background-clip:text;
+        -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .hero-marketing p.lede {
+        font-size:18px; color:var(--text-muted); max-width:640px; margin:0 auto 34px;
+    }
+    .hero-cta { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+    @media (max-width:720px) { .hero-marketing h1 { font-size:40px; } }
 
-        .bgact{
-                /* background: rgba(255, 255,255, 0.4); */
-                background: rgb(14 14 14 / 49%);
-                padding: 15px;
-        }
+    .stats-row {
+        display:grid; grid-template-columns:repeat(4, 1fr); gap:18px;
+        max-width:900px; margin:60px auto 0;
+    }
+    .stat-pill {
+        background:#fff; padding:22px 18px; border-radius:16px; text-align:center;
+        box-shadow:0 4px 20px rgba(0,0,0,0.04); border:1px solid var(--border);
+    }
+    .stat-pill .n {
+        font-family:'Playfair Display', serif; font-size:32px; font-weight:700;
+        background:linear-gradient(135deg,#6366f1,#ec4899); -webkit-background-clip:text;
+        -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .stat-pill .l { font-size:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1.2px; margin-top:4px; }
+    @media (max-width:720px) { .stats-row { grid-template-columns:repeat(2, 1fr); } }
 
-    </style>
-</head>
-<body>
-<?php include 'include/nav.php'; ?>
+    .section-title { text-align:center; max-width:600px; margin:0 auto 48px; }
+    .section-title h2 { font-family:'Playfair Display', serif; font-size:40px; margin:0 0 10px; }
+    .section-title p  { color:var(--text-muted); font-size:15px; }
 
-<div class="container-fluid">
-    <div class="row justify-content-md-center">
-        <div class="hero">
-            <div class="row justify-content-md-center">
-                <div class="col col-lg-3">
-                </div>
-                <div class="col col-lg-5" style="margin-top: 10%;">
-                    
-                    <?php
-                        if ($session->message()) {
-                            echo $session->message();
-                        }
-                    ?>
-                    <form class="bgact" action="<?php echo $_SERVER['PHP_SELF']; ?>" method="post">
-                    <h2 class="text-center hero-lead">Wedding Planning Starts Here</h2>
-                    <p class="lead text-center" style="color:white;">START BY FILLING UP THE FORM</p>
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <input type="text" class="form-control" name="user_firstname" placeholder="First Name" id="user_firstname">
-                            </div>
-                            <div class="form-group col-md-6">
-                                <input type="text" id="user_lastname" class="form-control" name="user_lastname" placeholder="Last Name">
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <input type="text" class="form-control" name="user_email" id="user_email" placeholder="youremailaddress@mail.com">
-                        </div>
-                        <div class="form-group">
-                            <input type="text" aria-describedby="phoneHelpBlock" class="form-control" name="user_phone" id="user_phone" placeholder="Contact Number">
-                        </div>
-                        <div class="form-row">
-                            <div class="input-group col-md-5">
-                                <input type="text" class="form-control" name="wedding_date" data-provide="datepicker" id="wedding_date"
-                                       placeholder="Wedding Date">
-                                <div class="input-group-append">
-                                    <span class="input-group-text" style="background: white;"><i
-                                                style="font-size: 20px;color:#19b5bc;" class="mdi mdi-calendar-check"
-                                                id="review" aria-hidden="true"></i></span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="text-center mt-3">
-                            <p style="font-size: 11px;color:white;">By clicking "Sign Up" you agree to WPMS's <a
-                                        href="" title="" style="color: #b81717;font-weight: bold;">Terms of Use</a></p>
-                            <button type="submit" name="register" class="btn btn-danger btn-sm text-uppercase fb"
-                                    style="margin-top: -5px;">Sign Up
-                            </button>
-                        </div>
-                    </form>
-                </div>
-                <div class="col col-lg-3">
-                </div>
+    .package-card {
+        background:#fff; border:1px solid var(--border); border-radius:18px; overflow:hidden;
+        transition:transform 240ms var(--ease), box-shadow 240ms var(--ease);
+        display:flex; flex-direction:column;
+    }
+    .package-card:hover { transform:translateY(-6px); box-shadow:0 14px 40px rgba(0,0,0,0.08); }
+    .package-card .pkg-img { width:100%; height:180px; object-fit:cover; }
+    .package-card .pkg-body { padding:22px; flex:1; display:flex; flex-direction:column; }
+    .package-card h3 { margin:0 0 10px; font-size:18px; text-transform:capitalize; }
+    .package-card .feat-list { list-style:none; padding:0; margin:12px 0 16px; flex:1; }
+    .package-card .feat-list li {
+        font-size:13px; color:var(--text-muted); padding:5px 0 5px 22px; position:relative;
+    }
+    .package-card .feat-list li::before {
+        content:'✓'; position:absolute; left:0; color:#10b981; font-weight:700;
+    }
+    .package-card .price {
+        font-size:22px; font-weight:700; color:var(--text);
+        border-top:1px dashed var(--border); padding-top:14px; margin-top:auto;
+    }
+    .package-card .price small { font-size:12px; color:var(--text-muted); font-weight:500; }
+
+    .how-step {
+        background:#fff; padding:30px 24px; border-radius:18px; border:1px solid var(--border);
+        text-align:center; transition:all 240ms var(--ease);
+    }
+    .how-step:hover { transform:translateY(-4px); box-shadow:0 10px 30px rgba(0,0,0,0.06); }
+    .how-step .n {
+        width:52px; height:52px; border-radius:50%; margin:0 auto 16px;
+        background:linear-gradient(135deg,#6366f1,#ec4899); color:#fff;
+        display:grid; place-items:center; font-size:20px; font-weight:700;
+        font-family:'Playfair Display', serif;
+    }
+    .how-step h3 { font-size:18px; margin:0 0 8px; }
+    .how-step p  { color:var(--text-muted); font-size:14px; margin:0; line-height:1.6; }
+
+    .inspire-card {
+        background:#fff; border:1px solid var(--border); border-radius:16px; overflow:hidden;
+        transition:transform 240ms var(--ease), box-shadow 240ms var(--ease);
+        display:block; color:inherit;
+    }
+    .inspire-card:hover { transform:translateY(-5px); box-shadow:0 12px 32px rgba(0,0,0,0.08); text-decoration:none; color:inherit; }
+    .inspire-card img { width:100%; height:210px; object-fit:cover; }
+    .inspire-card .body { padding:18px 20px 22px; }
+    .inspire-card .title { font-weight:600; font-size:15px; margin:0 0 6px; }
+    .inspire-card .meta  { color:var(--text-muted); font-size:12.5px; }
+
+    .cta-band {
+        padding:70px 20px; text-align:center;
+        background:linear-gradient(135deg,#6366f1,#ec4899); color:#fff;
+        border-radius:28px; margin:80px auto; max-width:1080px; box-shadow:0 20px 50px rgba(99,102,241,0.25);
+    }
+    .cta-band h2 { font-family:'Playfair Display', serif; font-size:36px; margin:0 0 14px; }
+    .cta-band p  { font-size:17px; opacity:0.95; max-width:540px; margin:0 auto 28px; }
+    .cta-band .btn { background:#fff; color:var(--brand-1); font-weight:600; padding:12px 28px; }
+    .cta-band .btn:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(0,0,0,0.18); }
+
+</style>
+
+<section class="hero-marketing">
+    <div class="container">
+        <div class="eyebrow fade-up">Wedding Management and Planning System</div>
+        <h1 class="fade-up fade-up-1">
+            The day you've pictured,<br>
+            <span class="grad">planned without the chaos.</span>
+        </h1>
+        <p class="lede fade-up fade-up-2">
+            WMPS brings every moving piece of your wedding — venues, vendors, guests, budget, timeline —
+            into one calm place so you can enjoy the journey to "I do".
+        </p>
+        <div class="hero-cta fade-up fade-up-3">
+            <a href="portal/login.php" class="btn btn-primary"><i class="mdi mdi-login"></i> Sign in to plan</a>
+            <a href="#packages" class="btn btn-outline">Explore packages</a>
+        </div>
+
+        <div class="stats-row fade-up fade-up-4">
+            <div class="stat-pill"><div class="n">500+</div><div class="l">Weddings planned</div></div>
+            <div class="stat-pill"><div class="n">24h</div><div class="l">Avg response</div></div>
+            <div class="stat-pill"><div class="n">98%</div><div class="l">Couple rating</div></div>
+            <div class="stat-pill"><div class="n">50+</div><div class="l">Partner venues</div></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="how">
+    <div class="container">
+        <div class="section-title">
+            <h2 class="fade-up">How it works</h2>
+            <p class="fade-up fade-up-1">Three calm steps from "yes" to "I do".</p>
+        </div>
+        <div class="grid grid-3">
+            <div class="how-step fade-up fade-up-1">
+                <div class="n">1</div>
+                <h3>Discover &amp; pick</h3>
+                <p>Browse curated venues and wedding packages with photos, capacities, and transparent pricing — no surprises.</p>
             </div>
-        </div><!-- end of hero -->
-    </div> <!-- end of row justify-content-md-center -->
-</div><!-- end of container-fluid  -->
+            <div class="how-step fade-up fade-up-2">
+                <div class="n">2</div>
+                <h3>Request your date</h3>
+                <p>See real-time venue availability, reserve a date, and one click sends your details to our planners.</p>
+            </div>
+            <div class="how-step fade-up fade-up-3">
+                <div class="n">3</div>
+                <h3>We take it from here</h3>
+                <p>Confirmed in 24 hours. From that moment, your planner manages vendors, timelines, guest lists, and budgets.</p>
+            </div>
+        </div>
+    </div>
+</section>
 
-<div class="container-fluid custom-container">
-    <div class="row">
-        <div class="col-lg-12">
-            <!-- <h3 class="h5 text-uppercase text-center text-muted mt-4">Wedding</h3> -->
-            <hr>
-            <h2 class="h2 text-uppercase text-center mb-4">Our Wedding Packages</h2>
-
-            <?php foreach ($category as $category_row) : ?>
-                <div class="pricing">
-                    <ul class="list-group list-unstyled">
-                        <li class="list-group-item text-center text-uppercase"><?= $category_row->wedding_type; ?></li>
-                        <li><img src="admin/<?= $category_row->preview_image_picture(); ?>" class="img-fluid" alt=""></li>
-                        <li class="list-group-item text-center"><b>THIS PACKAGE INCLUDES:</b></li>
-                        <?php $feature = Features::find_by_feature_all($category_row->id); ?>
-                            <?php foreach ($feature as $feature_item) : ?>
-                                <li class="list-group-item"><?= $feature_item->title; ?></li>
+<section class="section" id="packages" style="background:var(--surface-2);">
+    <div class="container">
+        <div class="section-title">
+            <h2 class="fade-up">Wedding packages</h2>
+            <p class="fade-up fade-up-1">Pick a curated package or we'll build one around your vision.</p>
+        </div>
+        <div class="grid grid-3">
+            <?php foreach ($category as $i => $cat): ?>
+                <?php $features = Features::find_by_feature_all($cat->id); ?>
+                <div class="package-card fade-up fade-up-<?= min($i+1, 4) ?>">
+                    <img class="pkg-img" src="admin/<?= htmlspecialchars($cat->preview_image_picture()) ?>" alt="<?= htmlspecialchars($cat->wedding_type) ?>">
+                    <div class="pkg-body">
+                        <h3><?= htmlspecialchars($cat->wedding_type) ?> Wedding</h3>
+                        <ul class="feat-list">
+                            <?php foreach ($features as $f): ?>
+                                <li><?= htmlspecialchars($f->title) ?></li>
                             <?php endforeach; ?>
-                        <li class="list-group-item font-weight-bold">Price: $ <?= number_format($category_row->price); ?>
-                         </li>
-                        <li class="list-group-item font-weight-bold">
-                            <a href="package_detail.php?id=<?= $category_row->id; ?>" class="btn btn-custom">View Details</a>
-                        </li>
-                    </ul>
-                </div>
-             <?php endforeach; ?>
-        </div><!-- end of col-lg-12 -->
-    </div><!-- end of row -->
-</div><!-- end of container-fluid -->
-
-<div class="container">
-    <div class="row">
-        <div class="col-lg-12">
-            <h2 class="h2 text-uppercase text-center mb-3">THE LATEST INSPIRATION</h2>
-            <h6 class="h6 text-uppercase text-center text-muted mb-3">Discover the best ideas, tips and articles to
-                inspire
-                your wedding.</h6>
-
-            <div class="card-columns">
-
-                <?php foreach($blogEvent as $blog_item) : ?>
-                   <div class="card">
-                    <img class="card-img-top" src="admin/<?= $blog_item->preview_image_picture(); ?>" alt="Card image cap">
-                        <div class="card-body">
-                            <a href="wedding_details.php?id=<?= $blog_item->id; ?>" class="btn-stamp">
-                                <h6 class="card-title mt-0 mb-0 text-center font-weight-bold font-custom text-uppercase"><?= $blog_item->title; ?></h6>
-                                <p class="card-text mt-0 mb-0 text-center color_gray"><?= $blog_item->wedding_type; ?> Wedding</p>
-                                <p class="card-text mt-0 mb-0 text-center color_light text-capitalize"><i class="mdi mdi-map-marker"></i>
-                                    <?= $blog_item->location; ?></p>
-                            </a>
+                        </ul>
+                        <div class="price">
+                            $<?= number_format($cat->price) ?> <small>/ package</small>
                         </div>
-                    </div> 
-                <?php endforeach; ?>
-
-                <a href="real-weddings.php" class="btn btn-lg btn-block btn-explore">EXPLORE MORE INSPIRATION</a>
-            </div>
-        </div><!-- end of col-lg-12 -->
-    </div><!-- end of row -->
-</div><!-- end of container -->
-
-
-<div class="container-fluid" style="width: 100%;background: white;margin-top: 50px;padding-bottom: 20px;">
-    <div class="row">
-        <div class="col-lg-6">
-            <div class="row img-control">
-                <div class="col-md-1"></div>
-                <div class="col-md-2">
-                    <img src="DESIGN/checklist-ea253352239433deb24f2ed8ae110aac1840ff8fa5df43967027e880b5f5385b.svg"
-                         alt="">
-                    <div class="font-custom">CheckList</div>
+                        <a href="package_detail.php?id=<?= (int)$cat->id ?>" class="btn btn-primary" style="margin-top:14px;">View details</a>
+                    </div>
                 </div>
-                <div class="col-md-2">
-                    <img src="DESIGN/seating-chart-084bbdaabe84a638edf344224d7a92b1bc792db53c5fcf7ab16fcd5a6109ff79.svg"
-                         alt="">
-                    <div class="font-custom">Seating Chart</div>
-                </div>
-                <div class="col-md-2">
-                    <img src="DESIGN/guest-list-eaaf9277c60be7449e41e2f72f358ae3c94c1b31726b894e064498a9536cac9a.svg"
-                         alt="">
-                    <div class="font-custom">Guess List</div>
-                </div>
-                <div class="col-md-2">
-                    <img src="DESIGN/budget-6eca6d3898f15dd5682ce3664d8d9ff9bdd271db03857ba8a99e90b9181db46c.svg"
-                         alt="">
-                    <div class="font-custom">Budget</div>
-                </div>
-                <div class="col-md-2">
-                    <img src="DESIGN/vendor-manager-102fbe8fdbab3e176a6d29bd05c6f26dcd35cfa0f55ff50b1bfd9e70c8fdcdda.svg"
-                         alt="">
-                    <div class="font-custom">Vendor Manager</div>
-                </div>
-
-            </div>
-                <h1 class="h1 text-center mt-4">Take the Stress Out of Planning</h1>
-                <p class="lead text-muted text-center ml-5" style="font-size: 14px;">Check things off your personalized to-do list all the way to your big day!</p>
-        </div>
-        <div class="col-lg-6">
-            <div class="feature">
-                <ul class="list-group rounded-0">
-                    <li class="list-group-item rounded-0 d-flex justify-content-between align-items-center ">Announcement your engagement
-                        <span class="badge badge-pill" style="font-size: 12px;font-weight: bold;color:#888;">OverDue <i class="mdi mdi-checkbox-blank-outline ml-3" ></i></span>
-                    </li>
-                    <li class="list-group-item rounded-0 d-flex justify-content-between align-items-center">Plan your engagement party
-                        <span class="badge badge-pill" style="font-size: 12px;color:#888">Today <i class="mdi mdi-checkbox-blank-outline ml-3"></i></span>
-                    </li>
-                    <li class="list-group-item rounded-0 d-flex justify-content-between align-items-center">Schedule an engagement photo shoot
-                        <span class="badge badge-pill" style="font-size: 12px;color:#888">Tomorrow <i class="mdi mdi-checkbox-blank-outline ml-3"></i></span>
-                    </li>
-                    <li class="list-group-item rounded-0 d-flex justify-content-between align-items-center">Set up your registry
-                        <span class="badge badge-pill" style="font-size: 12px;color:#888">May 15 <i class="mdi mdi-checkbox-blank-outline ml-3"></i></span>
-                    </li>
-                    <li class="list-group-item rounded-0 d-flex justify-content-between align-items-center">Start your guest list
-                        <span class="badge badge-pill" style="font-size: 12px;color:#888">Today <i class="mdi mdi-checkbox-blank-outline ml-3"></i></span>
-                    </li>
-                    <li class="list-group-item rounded-0 d-flex justify-content-between align-items-center">Decide on your wedding
-                        <span class="badge badge-pill" style="font-size: 12px;color:#888">June 10 <i class="mdi mdi-checkbox-blank-outline ml-3"></i></span>
-                    </li>
-                    <li class="list-group-item rounded-0 d-flex justify-content-between align-items-center">Select your wedding date
-                        <span class="badge badge-pill" style="font-size: 12px;color:#888">June 20 <i class="mdi mdi-checkbox-blank-outline ml-3"></i></span>
-                    </li>
-                </ul>
-            </div>
+            <?php endforeach; ?>
         </div>
     </div>
-</div>
+</section>
 
-
-<footer class="pt-3">
-    <div class="row">
-        <div class="col-12 col-md">
-            <div class="text-center">
-                <small class="d-block mb-3 text-muted">&copy; <?php echo date('Y')?> - Developed By John Paul Lim Gabule</small>
+<?php if (!empty($venues)): ?>
+<section class="section">
+    <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:32px;flex-wrap:wrap;gap:14px;">
+            <div>
+                <h2 class="fade-up" style="font-family:'Playfair Display',serif;font-size:36px;margin:0 0 6px;">Featured venues</h2>
+                <p style="color:var(--text-muted);margin:0;">Places our couples fall in love with.</p>
             </div>
+            <a href="portal/venues.php" class="btn btn-outline">See all venues →</a>
+        </div>
+        <div class="grid grid-3">
+            <?php foreach ($venues as $i => $v):
+                $img = !empty($v['image']) ? 'images/venues/' . htmlspecialchars($v['image'])
+                     : 'https://placehold.co/600x360/e0e7ff/6366f1?text=' . urlencode($v['name']);
+            ?>
+                <a href="portal/venue.php?id=<?= (int)$v['id'] ?>" class="inspire-card fade-up fade-up-<?= min($i+1, 4) ?>">
+                    <img src="<?= $img ?>" alt="<?= htmlspecialchars($v['name']) ?>">
+                    <div class="body">
+                        <div class="title"><?= htmlspecialchars($v['name']) ?></div>
+                        <div class="meta"><?= htmlspecialchars($v['tagline']) ?></div>
+                        <div class="meta" style="margin-top:8px;">
+                            <i class="mdi mdi-account-multiple"></i> up to <?= (int)$v['capacity'] ?> guests
+                            · <i class="mdi mdi-currency-inr"></i> <?= number_format((float)$v['price_per_day']) ?>/day
+                        </div>
+                    </div>
+                </a>
+            <?php endforeach; ?>
         </div>
     </div>
-</footer>
+</section>
+<?php endif; ?>
 
-<!-- Optional JavaScript -->
-<!-- jQuery first, then Popper.js, then Bootstrap JS -->
-<script src="js/jquery-3.2.1.slim.min.js"></script>
-<script src="js/jquery.min.js"></script>
-<script src="js/popper.min.js"></script>
-<script src="js/bootstrap.min.js"></script>
-<script src="js/bootstrap-datepicker.min.js"></script>
-<script src="js/savy.js"></script>
-<script>
+<section class="section" id="inspiration" style="background:var(--surface-2);">
+    <div class="container">
+        <div class="section-title">
+            <h2 class="fade-up">The latest inspiration</h2>
+            <p class="fade-up fade-up-1">Real weddings, ideas, and stories to inspire your big day.</p>
+        </div>
+        <div class="grid grid-3">
+            <?php foreach (array_slice($blogEvent, 0, 6) as $i => $blog): ?>
+                <a href="wedding_details.php?id=<?= (int)$blog->id ?>" class="inspire-card fade-up fade-up-<?= min($i%3+1, 4) ?>">
+                    <img src="admin/<?= htmlspecialchars($blog->preview_image_picture()) ?>" alt="<?= htmlspecialchars($blog->title) ?>">
+                    <div class="body">
+                        <div class="title"><?= htmlspecialchars($blog->title) ?></div>
+                        <div class="meta">
+                            <i class="mdi mdi-ring"></i> <?= htmlspecialchars($blog->wedding_type) ?> Wedding
+                            <?php if (!empty($blog->location)): ?>
+                                · <i class="mdi mdi-map-marker"></i> <?= htmlspecialchars($blog->location) ?>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </a>
+            <?php endforeach; ?>
+        </div>
+        <div style="text-align:center;margin-top:36px;">
+            <a href="real-weddings.php" class="btn btn-outline">Explore more stories →</a>
+        </div>
+    </div>
+</section>
 
-    $(document).ready(function () {
-        $('#wedding_date').datepicker();
-    <?php
-        if($count == 0) {
-    ?>
-        $('#user_firstname').savy('load');
-        $('#user_lastname').savy('load');
-        $('#user_email').savy('load');
-        $('#user_phone').savy('load');
-        $('#wedding_date').savy('load');
-    <?php } else { ?>
-        $('#user_firstname').savy('destroy');
-        $('#user_email').savy('destroy');
-        $('#user_lastname').savy('destroy');
-        $('#user_phone').savy('destroy');
-        $('#wedding_date').savy('destroy');
-    <?php } ?>
-    });
-</script>
-</body>
-</html>
+<section>
+    <div class="cta-band fade-up">
+        <h2>Ready to plan your day?</h2>
+        <p>Sign in to explore venues, check availability, and reserve your date — or get in touch with a planner first.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="portal/login.php" class="btn"><i class="mdi mdi-heart-outline"></i> Sign in to plan</a>
+            <a href="contact.php" class="btn" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,0.6);">Talk to a planner</a>
+        </div>
+    </div>
+</section>
+
+<?php include 'include/marketing_foot.php'; ?>

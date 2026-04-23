@@ -68,7 +68,7 @@
                 $account_detail->datetime_created  = date("y-m-d h:m:i");
             
                 if ($account_detail->save()) {
-                    $account_detail->user_id = mysqli_insert_id($db->connection);
+                    $account_detail->user_id = (int) app_pdo()->lastInsertId();
                     if($account_detail->update()) {
                         $accounts->user_id = $account_detail->user_id;
                         $accounts->user_email= $email;

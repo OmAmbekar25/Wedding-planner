@@ -39,7 +39,7 @@
 
 <body class="text-center">
 <form class="form-signin" action="login.php" method="post">
-    <a href="index.php"><img class="mb-4" src="images/logo/WPMSlogo.png" width="190" ></a>
+    <a href="index.php"><img class="mb-4" src="images/logo/WMPSlogo.png" width="190" ></a>
     <h3 class="h3 mb-3 font-weight-normal">Login Your Account</h3>
     <?php
         if ($session->message()) {

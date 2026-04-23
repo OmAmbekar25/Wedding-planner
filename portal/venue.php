@@ -6,7 +6,7 @@ $venue = $id ? Venue::find_by_id($id) : null;
 if (!$venue) { header('Location: venues.php'); exit; }
 
 $booked = Venue::booked_dates($venue->id);
-$page_title = $venue->name . ' — Wedded';
+$page_title = $venue->name . ' — WMPS';
 $active = 'venues';
 include __DIR__ . '/include/header.php';
 ?>

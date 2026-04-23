@@ -73,7 +73,7 @@ $blogspot = EventWedding::find_by_id($id);
     </style>
 </head>
 <body>
-
+<?php $floating_back_href = 'real-weddings.php'; include 'include/floating_back.php'; ?>
 <?php include 'include/nav.php'; ?>
 
 <div class="container">

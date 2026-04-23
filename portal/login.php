@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$page_title = 'Sign in — Wedded';
+$page_title = 'Sign in — WMPS';
 include __DIR__ . '/include/header.php';
 ?>
 <div class="auth-shell">

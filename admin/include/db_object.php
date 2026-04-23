@@ -4,12 +4,9 @@ require_once __DIR__ . '/pdo.php';
 /**
  * DB_Object — base "ActiveRecord" for the admin app.
  *
- * Rewritten 2026-04: all internal SQL now uses PDO prepared statements
- * (named params for WHERE clauses, positional for column lists).
- * Public method signatures unchanged — subclasses and 60+ admin pages
- * keep working without modification. The legacy mysqli-style
- * find_by_query(string $sql) entry point is preserved for callers that
- * hand-build SQL, but new code should use parameterized methods.
+ * All internal SQL uses PDO prepared statements (named params).
+ * Public method signatures unchanged — subclasses and admin pages
+ * keep working without modification.
  */
 class DB_Object
 {
@@ -62,21 +59,6 @@ class DB_Object
     public static function find_by_customer_id($id) {
         $rows = static::_find_where('customer_id = :id', [':id' => (int)$id], null, 1);
         return !empty($rows) ? array_shift($rows) : false;
-    }
-
-    // Legacy escape hatch: callers pass a raw SQL string.
-    // Still goes through mysqli ($db) so subclass methods that rely on it
-    // (escape_string + interpolation) keep working unchanged.
-    public static function find_by_query($sql) {
-        global $db;
-        $result_set = $db->query($sql);
-        $the_object_array = array();
-        if ($result_set) {
-            while ($row = mysqli_fetch_array($result_set)) {
-                $the_object_array[] = static::instantiation($row);
-            }
-        }
-        return $the_object_array;
     }
 
     // Parameterized internal finder used by all the static helpers above.

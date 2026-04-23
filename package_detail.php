@@ -205,7 +205,7 @@
     </style>
 </head>
 <body>
-
+<?php $floating_back_href = 'pricing.php'; include 'include/floating_back.php'; ?>
 <?php include 'include/nav.php'; ?>
 
 <div class="container">

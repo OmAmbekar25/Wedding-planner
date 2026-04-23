@@ -1,223 +1,79 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Wedding Planner</title>
-    <link href="https://fonts.googleapis.com/css?family=Open+Sans|Roboto" rel="stylesheet">
-    <link rel="stylesheet" type="text/css"
-          href="https://cdn.materialdesignicons.com/2.1.19/css/materialdesignicons.min.css">
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/datepicker.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/carousel.css">
-    <style>
-        body {
-            font-family: 'Open Sans', 'Roboto', sans-serif;
-            line-height: 1.5em;
-            margin-bottom: 2%;
-            margin-top: 3%;
-            width: 100%;
-            overflow-x: hidden;
-            background: #f1f1f1;
-        }
+<?php $page_title = 'Contact — WMPS'; $active = 'contact'; include 'include/marketing_head.php'; ?>
 
-        .navbar-light .navbar-brand {
-            color: #1a1a1a;
-            font-weight: bold;
-            line-height: 22px;
-        }
+<section class="page-hero">
+    <div class="container">
+        <div class="fade-up" style="color:var(--brand-1);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;">Get in touch</div>
+        <h1 class="fade-up fade-up-1">We'd love to hear from you.</h1>
+        <p class="fade-up fade-up-2">Whether you're planning a grand affair or a quiet ceremony, a planner will reply within one working day.</p>
+    </div>
+</section>
 
-        .navbar {
-            font-weight: 700;
-            padding: 12px;
-            font-style: normal;
-            font-size: 14px;
-            text-transform: uppercase;
-            color: black;
-            border-bottom: 1px solid #ddd;
-        }
-
-        li.nav-item > a.nav-link {
-            color: black !important;
-            font-weight: bold !important;
-        }
-
-        #review {
-            font-size: 16px;
-            font-weight: bold;
-            margin-right: 5px;
-        }
-
-        .form-inline > a.mr-2, .btn.btn-sm.my-2.my-sm-0 {
-            color: black;
-            font-size: 14px;
-            font-weight: 700;
-            margin-left: 10px;
-        }
-
-        .form-inline > a.mr-2:hover, .btn.btn-sm.my-2.my-sm-0:hover {
-            color: #17b4bc;
-            text-decoration: none;
-        }
-
-        a.btn.btn-sm.my-2.my-sm-0.mr-2.loginbtn {
-            background: #dc3545;
-            font-size: 14px;
-            color: white;
-            padding: 5px;
-            border: 2px solid transparent;
-            width: 85px;
-        }
-
-        a.btn.btn-sm.my-2.my-sm-0.mr-2.loginbtn:hover {
-            background: white;
-            border: 2px solid #dc3545;
-            color: #dc3545;
-        }
-
-        .navbar-expand-lg .navbar-nav .nav-link {
-            padding-right: .9rem;
-        }
-
-        .navbar-brand {
-            margin-left: 20px;
-            width: 200px;
-        }
-
-        .form-control {
-            font-size: 12px;
-            border-radius: 0;
-            margin-top: 0;
-        }
-
-
-
-    </style>
-</head>
-<body>
-<?php include "include/nav.php"; ?>
-<div class="container">
-    <div class="row">
-        <div class="col-lg-12">
-            <h3 class="text-center mb-3">CONTACT US</h3>
-            <div class="bg-white p-4">
-                <div class="contact-information">
-                    <h5>LANDMARKET</h5>
-                    <div class="row">
-                        <div class="col-md-8">
-                            <table class="table table-sm" style="font-size: 12px;">
-                                <tr>
-                                    <td>Big Day Planners</td>
-                                    <td><i class="mdi mdi-deskphone mr-3"></i> 999 (999) 999</td>
-                                </tr>
-                                <tr>
-                                    <td>6th Floor, Valencia City</td>
-                                    <td><i class="mdi mdi-phone mr-3"></i> +91 99896722351</td>
-                                </tr>
-                                <tr>
-                                    <td>Street P-4 Poblacion 88825</td>
-                                    <td><i class="mdi mdi-email mr-3"></i> contactemail@gmail.com</td>
-                                </tr>
-                            </table>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="text-center mt-3">
-                                <i class="mdi mdi-map-marker" style="font-size: 110px;color: #22ADB5;"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<section class="section">
+    <div class="container" style="max-width:1100px;">
+        <div class="grid grid-3" style="gap:18px;margin-bottom:48px;">
+            <div class="fade-up fade-up-1" style="background:#fff;padding:28px;border-radius:16px;border:1px solid var(--border);text-align:center;">
+                <div style="width:52px;height:52px;border-radius:14px;background:#eef2ff;color:#6366f1;display:grid;place-items:center;font-size:24px;margin:0 auto 14px;"><i class="mdi mdi-map-marker-outline"></i></div>
+                <h3 style="margin:0 0 6px;font-size:17px;">Visit us</h3>
+                <p style="color:var(--text-muted);font-size:14px;line-height:1.6;margin:0;">
+                    14, Hill Road, Bandra West,<br>
+                    Mumbai, Maharashtra 400050
+                </p>
             </div>
-            <div class="bg-white mt-3 pt-1 pl-4 pb-3">
-                <div class="row mt-3">
-                    <div class="col-md-12">
-                        <form action="" method="post" style="font-size: 12px;">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-row">
-                                        <div class="form-group col-md-12 mb-1">
-                                            <label for="contact_person">Name</label>
-                                            <input type="email" class="form-control" id="contact_person" placeholder="Enter contact person">
-                                        </div>
-                                        <div class="form-group col-md-12 mb-1">
-                                            <label for="contact_email">Email</label>
-                                            <input type="password" class="form-control" id="contact_email" placeholder="Enter email">
-                                        </div>
-                                        <div class="form-group col-md-12 mb-1">
-                                            <label for="contact_phone">Phone</label>
-                                            <input type="text" class="form-control" id="contact_phone" placeholder="Enter mobile phone">
-                                        </div>
-                                        <div class="form-group col-md-12 mb-1">
-                                            <label for="contact_message">Message</label>
-                                            <textarea type="text" class="form-control"
-                                                      style="resize: none;" rows="8"
-                                                      id="contact_message" placeholder="Enter message"></textarea>
-                                        </div>
-
-                                    </div>
-                                </div>
-                                <div class="col-md-6 pr-2">
-                                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3951.804581750715!2d125.08993251421961!3d7.915471407613357!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x32ff1a2d27bfc2c5%3A0x49f6694edf036a5a!2sAMA+Computer+Learning+Center!5e0!3m2!1sen!2sph!4v1518944564341" width="95%" height="395" frameborder="0" style="border:0" allowfullscreen></iframe>
-                                </div>
-                            </div>
-                            <button type="submit" class="btn btn-primary btn-sm rounded-0" style="font-size: 12px;margin-top: 10px;background: #22adb5;border: 0;">Send Message</button>
-                        </form>
-                    </div>
-                </div>
-
+            <div class="fade-up fade-up-2" style="background:#fff;padding:28px;border-radius:16px;border:1px solid var(--border);text-align:center;">
+                <div style="width:52px;height:52px;border-radius:14px;background:#fce7f3;color:#ec4899;display:grid;place-items:center;font-size:24px;margin:0 auto 14px;"><i class="mdi mdi-phone-outline"></i></div>
+                <h3 style="margin:0 0 6px;font-size:17px;">Call or WhatsApp</h3>
+                <p style="color:var(--text-muted);font-size:14px;line-height:1.6;margin:0;">
+                    +91 98765 43210<br>
+                    Mon – Sat, 10 AM – 8 PM IST
+                </p>
+            </div>
+            <div class="fade-up fade-up-3" style="background:#fff;padding:28px;border-radius:16px;border:1px solid var(--border);text-align:center;">
+                <div style="width:52px;height:52px;border-radius:14px;background:#d1fae5;color:#10b981;display:grid;place-items:center;font-size:24px;margin:0 auto 14px;"><i class="mdi mdi-email-outline"></i></div>
+                <h3 style="margin:0 0 6px;font-size:17px;">Email us</h3>
+                <p style="color:var(--text-muted);font-size:14px;line-height:1.6;margin:0;">
+                    hello@wmps.in<br>
+                    planners@wmps.in
+                </p>
             </div>
         </div>
-    </div>
-</div>
-<!-- MODAL LOGIN SECTION-->
-<div class="modal fade" id="loginModal" tabindex="-1" role="dialog" aria-labelledby="loginModal" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="loginModal"><img src="images/logo/MOMMYAMBOL.png" alt=""></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <form action="register.php" method="post">
-                    <div class="form-group row">
-                        <label for="inputEmail" class="col-sm-2 col-form-label">Email:</label>
-                        <div class="col-sm-10">
-                            <input type="text" class="form-control" id="inputEmail" name="email"
-                                   placeholder="Enter email">
+
+        <div class="grid grid-2" style="gap:32px;align-items:stretch;">
+            <div class="fade-up" style="background:#fff;padding:34px;border-radius:18px;border:1px solid var(--border);">
+                <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin:0 0 8px;">Send us a message</h2>
+                <p style="color:var(--text-muted);font-size:14px;margin:0 0 22px;">We reply within 24 hours, usually sooner.</p>
+
+                <form method="post" action="#">
+                    <div class="form-group">
+                        <label>Your name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Jane Doe" required>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" class="form-control" placeholder="you@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="tel" name="phone" class="form-control" placeholder="+91 ...">
                         </div>
                     </div>
-                    <div class="form-group row">
-                        <label for="inputPassword" class="col-sm-2 col-form-label">Password:</label>
-                        <div class="col-sm-10">
-                            <input type="password" class="form-control" id="inputPassword" placeholder="Enter password">
-                        </div>
+                    <div class="form-group">
+                        <label>Tell us about your wedding</label>
+                        <textarea name="message" class="form-control" rows="5" placeholder="Theme, date range, guest count — whatever comes to mind." required></textarea>
                     </div>
-                    <div class="form-group row">
-                        <label for="login" class="col-sm-2 col-form-label"></label>
-                        <div class="col-sm-10">
-                            <button type="button" class="btn btn-primary mr-2 custom-btn" style="font-size: 14px;">
-                                Login
-                            </button>
-                            <a href="" style="color: #22adb5;">Forgot your password?</a>
-                            <br/>
-                            <div class="mt-2">Not a member yet? <a href="" style="color: #22adb5;">Join Now</a></div
-                        </div>
-                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="mdi mdi-send"></i> Send message</button>
                 </form>
             </div>
+
+            <div class="fade-up fade-up-1" style="border-radius:18px;overflow:hidden;border:1px solid var(--border);min-height:480px;">
+                <iframe
+                    src="https://www.google.com/maps?q=Bandra+West+Mumbai&output=embed"
+                    style="width:100%;height:100%;border:0;min-height:480px;"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
         </div>
     </div>
-</div>
+</section>
 
-<!-- Optional JavaScript -->
-<!-- jQuery first, then Popper.js, then Bootstrap JS -->
-<script src="js/jquery-3.2.1.slim.min.js"></script>
-<script src="js/jquery.min.js"></script>
-<script src="js/popper.min.js"></script>
-<script src="js/bootstrap.min.js"></script>
-</body>
-</html>
+<?php include 'include/marketing_foot.php'; ?>

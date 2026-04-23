@@ -3,7 +3,7 @@ require_once __DIR__ . '/include/bootstrap.php';
 if (portal_is_logged_in()) { header('Location: dashboard.php'); exit; }
 
 $venues = Venue::active();
-$page_title = 'Wedded — Plan your perfect day';
+$page_title = 'WMPS — Plan your perfect day';
 $active = 'home';
 include __DIR__ . '/include/header.php';
 ?>

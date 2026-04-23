@@ -4,7 +4,12 @@ require_once __DIR__ . '/include/bootstrap.php';
 if (portal_is_logged_in()) { header('Location: dashboard.php'); exit; }
 
 $error = '';
-$form = ['firstname' => '', 'lastname' => '', 'email' => '', 'phone' => ''];
+$form = [
+    'firstname' => trim($_GET['firstname'] ?? ''),
+    'lastname'  => trim($_GET['lastname']  ?? ''),
+    'email'     => trim($_GET['email']     ?? ''),
+    'phone'     => trim($_GET['user_phone'] ?? ''),
+];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form['firstname'] = trim($_POST['firstname'] ?? '');
@@ -60,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$page_title = 'Create your account — Wedded';
+$page_title = 'Create your account — WMPS';
 $active = 'signup';
 include __DIR__ . '/include/header.php';
 ?>

@@ -5,16 +5,18 @@ portal_require_login();
 $uid = portal_user_id();
 $stmt = app_pdo()->prepare(
     "SELECT b.booking_id, b.wedding_date, b.booking_status, b.request_note, b.created_at,
-            v.name AS venue_name, v.tagline, v.image, v.address
+            v.name AS venue_name, v.tagline, v.image, v.address,
+            s.status AS details_status
      FROM tblweddingbook b
      LEFT JOIN tblvenues v ON v.id = b.venue_id
+     LEFT JOIN tbl_client_submissions s ON s.booking_id = b.booking_id
      WHERE b.user_id = :u
      ORDER BY b.created_at DESC, b.booking_id DESC"
 );
 $stmt->execute([':u' => $uid]);
 $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$page_title = 'My Bookings — Wedded';
+$page_title = 'My Bookings — WMPS';
 $active = 'bookings';
 include __DIR__ . '/include/header.php';
 
@@ -75,6 +77,24 @@ function status_badge($s) {
                                 <div style="background:var(--surface-2);padding:12px 14px;border-radius:10px;font-size:13px;color:var(--text);margin-top:8px;">
                                     <strong style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1.2px;">Your note:</strong><br>
                                     <?= nl2br(htmlspecialchars($b['request_note'])) ?>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if (in_array($b['booking_status'], ['approved','completed'], true)):
+                                $ds = $b['details_status'];
+                                $cta = [
+                                    null        => ['Complete wedding details', 'mdi-clipboard-edit-outline', 'btn-primary', 'Your planner needs a few more details to get started.'],
+                                    'submitted' => ['View submitted details',   'mdi-clock-outline',           'btn',         'Awaiting planner review.'],
+                                    'rejected'  => ['Update & resubmit',        'mdi-alert-circle-outline',    'btn-primary', 'Your planner requested changes.'],
+                                    'approved'  => ['View details',             'mdi-check-circle',            'btn',         'Approved and added to your workbook.'],
+                                ][$ds] ?? ['Complete wedding details','mdi-clipboard-edit-outline','btn-primary',''];
+                                [$label, $icon, $cls, $hint] = $cta;
+                            ?>
+                                <div style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--border);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+                                    <div style="font-size:13px;color:var(--text-muted);"><i class="mdi mdi-information-outline"></i> <?= htmlspecialchars($hint) ?></div>
+                                    <a href="wedding_details_form.php?booking_id=<?= (int)$b['booking_id'] ?>" class="btn <?= $cls ?> btn-sm">
+                                        <i class="mdi <?= $icon ?>"></i> <?= $label ?>
+                                    </a>
                                 </div>
                             <?php endif; ?>
                         </div>

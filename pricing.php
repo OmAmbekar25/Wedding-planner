@@ -1,131 +1,63 @@
-<?php include 'admin/include/init.php'; ?>
-<?php 
-$category = Category::find_all();
+<?php
+    include 'admin/include/init.php';
+    $category = Category::find_all();
+    $page_title = 'Pricing — WMPS';
+    $active = 'pricing';
+    include 'include/marketing_head.php';
 ?>
-<!doctype html>
-<html lang="en">
-<head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Wedding Planner</title>
-    <link href="https://fonts.googleapis.com/css?family=Open+Sans|Roboto" rel="stylesheet">
-    <link rel="stylesheet" type="text/css"
-          href="https://cdn.materialdesignicons.com/2.1.19/css/materialdesignicons.min.css">
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/style.css">
-    <style>
-        body {
-            margin-top: 6%;
-        }
 
-        .navbar-light .navbar-brand {
-            color: #1a1a1a;
-            font-weight: bold;
-            line-height: 22px;
-        }
+<section class="page-hero">
+    <div class="container">
+        <div class="fade-up" style="color:var(--brand-1);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;">Transparent pricing</div>
+        <h1 class="fade-up fade-up-1">Packages that make sense.</h1>
+        <p class="fade-up fade-up-2">Every package lists exactly what's included. No surprises, no last-minute "extras."</p>
+    </div>
+</section>
 
-        .navbar {
-            font-weight: 700;
-            padding: 12px;
-            font-style: normal;
-            font-size: 14px;
-            text-transform: uppercase;
-            color: black;
-            border-bottom: 1px solid #ddd;
-        }
-
-        li.nav-item > a.nav-link {
-            color: black !important;
-            font-weight: bold !important;
-        }
-
-        #review {
-            font-size: 16px;
-            font-weight: bold;
-            margin-right: 5px;
-        }
-
-      
-        .navbar-expand-lg .navbar-nav .nav-link {
-            padding-right: .9rem;
-        }
-
-        .navbar-brand {
-            margin-left: 20px;
-            width: 200px;
-        }
-
-      
-
-        img.img-fluid.img-custom {
-            width: 344px;
-            height:230px;
-        }
-        .btn.btn-sm.btn-light.active:hover {
-            background: white;
-        }
-        .list-group-item:first-child {
-            border-top-left-radius: 0rem;
-            border-top-right-radius: 0rem;
-        }
-        .list-group-item:last-child {
-            border-bottom-right-radius: 0;
-            border-bottom-left-radius: 0;
-        }
-
-        .list-group-item.active{
-            border-color: #00125100;
-        }
-    </style>
-</head>
-<body>
-<?php include 'include/nav.php'; ?>
-
-<div class="container" style="width: 70%;">
-
-    <div class="row mb-3">
-        <div class="col-lg-12">
-            <h3 class="h5 text-uppercase text-center text-muted">Wedding</h3>
-            <h2 class="h2 text-uppercase text-center mb-0">Select Package</h2>
+<section class="section">
+    <div class="container" style="max-width:1180px;">
+        <div class="grid grid-3">
+            <?php foreach ($category as $i => $cat):
+                $features = Features::find_by_feature_all($cat->id);
+            ?>
+                <div class="fade-up fade-up-<?= min($i+1,4) ?>" style="background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform 240ms var(--ease),box-shadow 240ms var(--ease);"
+                     onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 14px 40px rgba(0,0,0,0.08)';"
+                     onmouseout="this.style.transform='';this.style.boxShadow='';">
+                    <img src="admin/<?= htmlspecialchars($cat->preview_image_picture()) ?>" alt="" style="width:100%;height:200px;object-fit:cover;">
+                    <div style="padding:26px;display:flex;flex-direction:column;flex:1;">
+                        <h3 style="margin:0 0 6px;font-size:20px;text-transform:capitalize;"><?= htmlspecialchars($cat->wedding_type) ?> Wedding</h3>
+                        <div style="color:var(--text-muted);font-size:13px;margin-bottom:18px;">Everything included to make your day seamless.</div>
+                        <ul style="list-style:none;padding:0;margin:0 0 20px;flex:1;">
+                            <?php foreach ($features as $f): ?>
+                                <li style="font-size:13.5px;color:var(--text);padding:6px 0 6px 26px;position:relative;">
+                                    <span style="position:absolute;left:0;color:#10b981;font-weight:700;">✓</span>
+                                    <?= htmlspecialchars($f->title) ?>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                        <div style="border-top:1px dashed var(--border);padding-top:16px;">
+                            <div style="font-size:28px;font-weight:700;background:linear-gradient(135deg,#6366f1,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+                                $<?= number_format($cat->price) ?>
+                            </div>
+                            <div style="font-size:12px;color:var(--text-muted);">per package</div>
+                        </div>
+                        <a href="package_detail.php?id=<?= (int)$cat->id ?>" class="btn btn-primary" style="margin-top:16px;">View details</a>
+                    </div>
+                </div>
+            <?php endforeach; ?>
         </div>
     </div>
+</section>
 
-    <?php foreach ($category as $category_row) : ?>
-     <div class="row">
-        <div class="col-md-12 p-0" style="margin-bottom: 20px;"> <!-- border:1px solid rgba(0,0,0,.125) -->
-
-            <div class="float-left">
-                <img src="admin/<?= $category_row->preview_image_picture(); ?>" style="width: 500px;" alt="">
-            </div>
-            
-            <div class="float-left" style="width: 47%;"> 
-                <ul class="list-group">
-                    <li class="list-group-item bg-danger active" style="padding-top: 12px;"><h6 class="h6 text-center"><?= $category_row->wedding_type; ?> Package Wedding - Price: $ <?= number_format($category_row->price,2); ?></h6></li>
-                    <li class="list-group-item  list-group-item-light "><b>THIS PACKAGE INCLUDES:</b></li>
-                    <?php $feature = Features::find_by_feature_all($category_row->id); ?>
-                    <?php foreach ($feature as $feature_item) : ?>
-                        <li class="list-group-item"><?= $feature_item->title; ?></li>
-                    <?php endforeach; ?>
-                </ul>
-                 <div class="float-right">
-                <a href="package_detail.php?id=<?= $category_row->id; ?>" class="btn btn-sm btn-success active" style="border-radius: 3px;margin-top: 9px;">Book Now</a>
-                <a href="package_detail.php?id=<?= $category_row->id; ?>" class="btn btn-sm btn-primary active" style="border-radius: 3px;margin-top: 9px;">More Detail</a>
-            </div>
-            </div>
-            </div><!-- end of col-md-8 p-0 pl-3 -->
+<section class="section" style="background:var(--surface-2);">
+    <div class="container" style="max-width:820px;text-align:center;">
+        <h2 class="fade-up" style="font-family:'Playfair Display',serif;font-size:36px;margin:0 0 14px;">Need a custom package?</h2>
+        <p class="fade-up fade-up-1" style="color:var(--text-muted);margin-bottom:26px;">Tell us what you have in mind — we'll build something around your vision and budget.</p>
+        <div class="fade-up fade-up-2" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="contact.php" class="btn btn-primary"><i class="mdi mdi-email-outline"></i> Talk to a planner</a>
+            <a href="portal/login.php" class="btn btn-outline">Sign in to plan</a>
         </div>
-        <?php endforeach; ?>
+    </div>
+</section>
 
-</div><!-- end of container -->
-
-
-
-<!-- Optional JavaScript -->
-<!-- jQuery first, then Popper.js, then Bootstrap JS -->
-<script src="js/jquery-3.2.1.slim.min.js"></script>
-<script src="js/jquery.min.js"></script>
-<script src="js/popper.min.js"></script>
-<script src="js/bootstrap.min.js"></script>
-</body>
-</html>
+<?php include 'include/marketing_foot.php'; ?>

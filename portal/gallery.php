@@ -21,7 +21,7 @@ if (empty($photos)) {
     } catch (Throwable $e) { /* empty */ }
 }
 
-$page_title = 'Gallery — Wedded';
+$page_title = 'Gallery — WMPS';
 $active = 'gallery';
 include __DIR__ . '/include/header.php';
 ?>

@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/include/bootstrap.php';
 $venues = Venue::active();
-$page_title = 'Venues — Wedded';
+$page_title = 'Venues — WMPS';
 $active = 'venues';
 include __DIR__ . '/include/header.php';
 ?>

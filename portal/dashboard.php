@@ -14,7 +14,7 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) { $counts[$r['booking_status']
 
 $featured = Venue::active();
 
-$page_title = "Welcome — Wedded";
+$page_title = "Welcome — WMPS";
 $active = 'dashboard';
 include __DIR__ . '/include/header.php';
 ?>

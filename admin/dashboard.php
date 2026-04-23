@@ -11,24 +11,22 @@
 
     $users_profile = Users::find_by_id($_SESSION['id']);
 
-    // Latest bookings for activity panel — direct query to avoid base-class order-by 'id'
     $recent_bookings = [];
     try {
-        global $db;
-        $rs = $db->query("SELECT b.*, a.firstname, a.lastname FROM tblweddingbook b
-                          LEFT JOIN tblaccounts a ON a.user_id = b.user_id
-                          ORDER BY b.booking_id DESC LIMIT 5");
-        if ($rs) {
-            while ($row = mysqli_fetch_object($rs)) { $recent_bookings[] = $row; }
-        }
-    } catch (Throwable $e) { /* table may differ; leave empty */ }
+        $stmt = app_pdo()->query(
+            "SELECT b.*, a.firstname, a.lastname FROM tblweddingbook b
+             LEFT JOIN tblaccounts a ON a.user_id = b.user_id
+             ORDER BY b.booking_id DESC LIMIT 5"
+        );
+        $recent_bookings = $stmt->fetchAll(PDO::FETCH_OBJ);
+    } catch (Throwable $e) { /* ignore */ }
 ?>
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Dashboard — WPMS Admin</title>
+    <title>Dashboard — WMPS Admin</title>
 
     <link href="css/bootstrap.min.css" rel="stylesheet">
     <link href="css/dashboard.css" rel="stylesheet">
